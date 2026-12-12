@@ -348,11 +348,11 @@ It starts in Key Remap mode, and `hjkl` keys are remapped to arrow keys. `i` key
 The theme can be customized with `$option.Theme` property. We hope someone creates a cool theme library for *PowerShellRun*🙏.
 
 ```powershell
-# Color format can be Hex string, escape sequence or preset color name.
+# Color format can be a preset color, a Hex string, or an escape sequence.
+$highlight = [PowerShellRun.FontColor]::Cyan
+$focusHighlight = 'BrightCyan'
 $defaultForegroundColor = '#CBCCC6'
 $brightBlack = $PSStyle.Foreground.BrightBlack
-$highlight = 'BrightCyan'
-$focusHighlight = '#4CBF99'
 $roundBorder = [PowerShellRun.BorderSymbol]::new()
 $roundBorder.TopLeft = '╭'
 $roundBorder.TopRight = '╮'
