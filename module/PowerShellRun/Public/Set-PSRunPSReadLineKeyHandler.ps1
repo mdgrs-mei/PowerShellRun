@@ -32,7 +32,6 @@ function Set-PSRunPSReadLineKeyHandler {
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '')]
     param (
         [Parameter(ValueFromPipelineByPropertyName = $true)]
-        [Alias('Chord')]
         [String[]]$InvokePsRunChord,
 
         [Parameter(ValueFromPipelineByPropertyName = $true)]
