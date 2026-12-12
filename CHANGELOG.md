@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.17.0] - 2026-12-12
+
+### Added
+
+- Supported escape sequences for `FontColor`
+
+### Changed
+
+- Removed `Chord` alias for `InvokePsRunChord` parameter of `Set-PSRunPSReadLineKeyHandler`
+
+### Deprecated
+
+- `[PowerShellRun.FontColor]::FromHex` method will be removed in the next release
+
 ## [0.16.0] - 2026-01-12
 
 ### Added
