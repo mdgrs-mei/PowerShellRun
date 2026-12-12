@@ -7,27 +7,39 @@ public class FontColor : DeepCloneable
     internal string? BackgroundEscapeCode = null;
     private PresetId? _presetId = null;
     private int? _rgb = null;
+    private bool _isEscapeCode;
 
     private FontColor()
     {
     }
+
     private FontColor(PresetId presetId)
     {
         SetPresetId(presetId);
     }
+
     public FontColor(string str)
     {
-        try
+        ArgumentNullException.ThrowIfNull(str);
+
+        if (str.StartsWith('#'))
         {
-            var presetId = Enum.Parse<PresetId>(str, true);
-            SetPresetId(presetId);
+            SetHex(str);
         }
-        catch
+        else if (str.StartsWith('\x1b'))
         {
-            bool success = SetHex(str);
-            if (!success)
+            SetEscapeCode(str);
+        }
+        else
+        {
+            try
             {
-                throw new ArgumentException("Invalid string format. The string must be a preset name or a hex string.");
+                var presetId = Enum.Parse<PresetId>(str, true);
+                SetPresetId(presetId);
+            }
+            catch
+            {
+                throw new ArgumentException("Invalid string format. The string must be a preset name, a hex string or a escape sequence.");
             }
         }
     }
@@ -39,34 +51,55 @@ public class FontColor : DeepCloneable
         BackgroundEscapeCode = _presetEscapeSequenceTable[(int)presetId].BackgroundEscapeCode;
     }
 
-    private bool SetHex(string hexString)
+    private void SetHex(string hexString)
     {
+        if (hexString.Length != 7)
+            return;
+
         int r = 0;
         int g = 0;
         int b = 0;
 
-        if (!string.IsNullOrEmpty(hexString) && hexString.Length >= 6)
+        try
         {
-            try
-            {
-                r = Convert.ToInt32(hexString.Substring(1, 2), 16);
-                g = Convert.ToInt32(hexString.Substring(3, 2), 16);
-                b = Convert.ToInt32(hexString.Substring(5, 2), 16);
-            }
-            catch
-            {
-                return false;
-            }
+            r = Convert.ToInt32(hexString.Substring(1, 2), 16);
+            g = Convert.ToInt32(hexString.Substring(3, 2), 16);
+            b = Convert.ToInt32(hexString.Substring(5, 2), 16);
         }
-        else
+        catch
         {
-            return false;
+            throw new ArgumentException("Invalid hex string format. The format must be like '#61FFCA'.");
         }
 
         _rgb = r << 24 | g << 16 | b << 8;
         ForegroundEscapeCode = $"\x1b[38;2;{r};{g};{b}m";
         BackgroundEscapeCode = $"\x1b[48;2;{r};{g};{b}m";
-        return true;
+    }
+
+    private void SetEscapeCode(string escapeCode)
+    {
+        string exceptionString = "Invalid escape sequence. It must be a single foreground or background color escape sequence.";
+
+        if (escapeCode.Length < 5)
+            throw new ArgumentException(exceptionString);
+
+        int firstEsc = escapeCode.IndexOf('\x1b');
+        int lastEsc = escapeCode.LastIndexOf('\x1b');
+
+        // The number of escape character must be one.
+        if (firstEsc < 0 || firstEsc != lastEsc)
+            throw new ArgumentException(exceptionString);
+
+        char colorCode = escapeCode[2];
+        if (colorCode == '3' || colorCode == '9')
+        {
+            ForegroundEscapeCode = escapeCode;
+        }
+        else if (colorCode == '4' || colorCode == '1')
+        {
+            BackgroundEscapeCode = escapeCode;
+        }
+        _isEscapeCode = true;
     }
 
     protected override object EmptyNew()
@@ -87,22 +120,39 @@ public class FontColor : DeepCloneable
         }
 
         FontColor other = (FontColor)obj;
-        return _presetId == other._presetId && _rgb == other._rgb;
+        if (_isEscapeCode)
+        {
+            return ForegroundEscapeCode == other.ForegroundEscapeCode && BackgroundEscapeCode == other.BackgroundEscapeCode;
+        }
+        else
+        {
+            return _presetId == other._presetId && _rgb == other._rgb;
+        }
     }
 
     public override int GetHashCode()
     {
-        return (_presetId, _rgb).GetHashCode();
+        return (ForegroundEscapeCode, BackgroundEscapeCode).GetHashCode();
     }
 
     public override string ToString()
     {
-        if (_presetId is PresetId presetId)
+        if (_isEscapeCode)
+        {
+            if (ForegroundEscapeCode is not null)
+            {
+                return ForegroundEscapeCode.Replace("\x1b", "`e");
+            }
+            else if (BackgroundEscapeCode is not null)
+            {
+                return BackgroundEscapeCode.Replace("\x1b", "`e");
+            }
+        }
+        else if (_presetId is PresetId presetId)
         {
             return presetId.ToString();
         }
-        else
-        if (_rgb is int rgb)
+        else if (_rgb is int rgb)
         {
             int r = (rgb >> 24) & 0xff;
             int g = (rgb >> 16) & 0xff;
@@ -112,14 +162,11 @@ public class FontColor : DeepCloneable
         return "";
     }
 
+    [Obsolete]
     public static FontColor FromHex(string hexString)
     {
         var fontColor = new FontColor();
-        bool success = fontColor.SetHex(hexString);
-        if (!success)
-        {
-            throw new ArgumentException("Invalid hex string format. The format must be like '#61FFCA'.", nameof(hexString));
-        }
+        fontColor.SetHex(hexString);
         return fontColor;
     }
 
