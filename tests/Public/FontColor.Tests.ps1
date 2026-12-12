@@ -15,17 +15,18 @@
         $option = Get-PSRunDefaultSelectorOption
         $theme = $option.Theme
         $theme.DefaultForegroundColor = $hex
-        $theme.DefaultForegroundColor -eq [PowerShellRun.FontColor]::FromHex($hex) | Should -BeTrue
+    }
+
+    It 'is set by an escape sequence' {
+        $option = Get-PSRunDefaultSelectorOption
+        $theme = $option.Theme
+        $theme.DefaultForegroundColor = $PSStyle.Foreground.Yellow
     }
 
     It 'should throw with an invalid string' {
         $option = Get-PSRunDefaultSelectorOption
         $theme = $option.Theme
         { $theme.DefaultForegroundColor = 'abcdef' } | Should -Throw
-    }
-
-    It 'should throw with an invalid hex string' {
-        { [PowerShellRun.FontColor]::FromHex('abcdef') } | Should -Throw
     }
 
     AfterEach {

@@ -348,10 +348,11 @@ It starts in Key Remap mode, and `hjkl` keys are remapped to arrow keys. `i` key
 The theme can be customized with `$option.Theme` property. We hope someone creates a cool theme library for *PowerShellRun*🙏.
 
 ```powershell
-$default = [PowerShellRun.FontColor]::FromHex('#CBCCC6')
-$gray = [PowerShellRun.FontColor]::FromHex('#707070')
-$highlight = [PowerShellRun.FontColor]::FromHex('#61FFCA')
-$focusHighlight = [PowerShellRun.FontColor]::FromHex('#4CBF99')
+# Color format can be Hex string, escape sequence or preset color name.
+$defaultForegroundColor = '#CBCCC6'
+$brightBlack = $PSStyle.Foreground.BrightBlack
+$highlight = 'BrightCyan'
+$focusHighlight = '#4CBF99'
 $roundBorder = [PowerShellRun.BorderSymbol]::new()
 $roundBorder.TopLeft = '╭'
 $roundBorder.TopRight = '╮'
@@ -368,12 +369,12 @@ $theme.CanvasBorderFlags = [PowerShellRun.BorderFlag]::All
 $theme.SearchBarBorderFlags = [PowerShellRun.BorderFlag]::None
 $theme.CanvasBorderSymbol = $roundBorder
 $theme.PreviewBorderSymbol = $roundBorder
-$theme.DefaultForegroundColor = $default
-$theme.CanvasBorderForegroundColor = $gray
-$theme.PromptForegroundColor = $gray
-$theme.PreviewBorderForegroundColor = $gray
-$theme.EntryScrollBarForegroundColor = $gray
-$theme.PreviewScrollBarForegroundColor = $gray
+$theme.DefaultForegroundColor = $defaultForegroundColor
+$theme.CanvasBorderForegroundColor = $brightBlack
+$theme.PromptForegroundColor = $brightBlack
+$theme.PreviewBorderForegroundColor = $brightBlack
+$theme.EntryScrollBarForegroundColor = $brightBlack
+$theme.PreviewScrollBarForegroundColor = $brightBlack
 $theme.CursorForegroundColor = $highlight
 $theme.NameHighlightForegroundColor = $highlight
 $theme.DescriptionHighlightForegroundColor = $highlight
