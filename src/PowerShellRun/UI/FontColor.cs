@@ -162,14 +162,6 @@ public class FontColor : DeepCloneable
         return "";
     }
 
-    [Obsolete]
-    public static FontColor FromHex(string hexString)
-    {
-        var fontColor = new FontColor();
-        fontColor.SetHex(hexString);
-        return fontColor;
-    }
-
     private enum PresetId
     {
         None,
