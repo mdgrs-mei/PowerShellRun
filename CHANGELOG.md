@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.18.0] - 2026-12-13
+
+### Added
+
+- Added `Dim`, `Italic`, `Blink` and `Strikethrough` to `FontStyle`
+
+### Changed
+
+- Removed `[PowerShellRun.FontColor]::FromHex`
+
 ## [0.17.0] - 2026-12-12
 
 ### Added
